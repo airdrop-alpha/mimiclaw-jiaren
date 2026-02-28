@@ -11,6 +11,7 @@
 #include "cron/cron_service.h"
 #include "heartbeat/heartbeat.h"
 #include "skills/skill_loader.h"
+#include "audio/voice_service.h"
 
 #include <string.h>
 #include <stdio.h>
@@ -287,6 +288,22 @@ static int cmd_wifi_scan(int argc, char **argv)
     (void)argv;
     wifi_manager_scan_and_print();
     return 0;
+}
+
+/* --- voice_test_mic command --- */
+static int cmd_voice_test_mic(int argc, char **argv)
+{
+    (void)argc;
+    (void)argv;
+    return voice_service_test_mic_playback();
+}
+
+/* --- voice_test_speaker command --- */
+static int cmd_voice_test_speaker(int argc, char **argv)
+{
+    (void)argc;
+    (void)argv;
+    return voice_service_test_speaker_tone();
 }
 
 /* --- skill_list command --- */
@@ -833,6 +850,22 @@ esp_err_t serial_cli_init(void)
         .func = &cmd_tool_exec,
     };
     esp_console_cmd_register(&tool_exec_cmd);
+
+    /* voice_test_mic */
+    esp_console_cmd_t voice_test_mic_cmd = {
+        .command = "voice_test_mic",
+        .help = "Record 3 seconds from mic and play back",
+        .func = &cmd_voice_test_mic,
+    };
+    esp_console_cmd_register(&voice_test_mic_cmd);
+
+    /* voice_test_speaker */
+    esp_console_cmd_t voice_test_speaker_cmd = {
+        .command = "voice_test_speaker",
+        .help = "Play a test tone on speaker",
+        .func = &cmd_voice_test_speaker,
+    };
+    esp_console_cmd_register(&voice_test_speaker_cmd);
 
     /* restart */
     esp_console_cmd_t restart_cmd = {

@@ -26,6 +26,9 @@ idf_component_register(
         "tools/tool_files.c"
         "skills/skill_loader.c"
         "wireguard/wg_manager.c"
+        "audio/audio_hal.c"
+        "audio/voice_service.c"
+        "audio/wav_encoder.c"
     INCLUDE_DIRS
         "."
     REQUIRES

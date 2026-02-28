@@ -26,6 +26,8 @@
 #include "buttons/button_driver.h"
 #include "imu/imu_manager.h"
 #include "skills/skill_loader.h"
+#include "audio/audio_hal.h"
+#include "audio/voice_service.h"
 
 static const char *TAG = "mimi";
 
@@ -87,6 +89,11 @@ static void outbound_dispatch_task(void *arg)
             }
         } else if (strcmp(msg.channel, MIMI_CHAN_SYSTEM) == 0) {
             ESP_LOGI(TAG, "System message [%s]: %.128s", msg.chat_id, msg.content);
+        } else if (strcmp(msg.channel, MIMI_CHAN_VOICE) == 0) {
+            ESP_LOGI(TAG, "Voice response: %.128s", msg.content);
+            if (voice_service_on_agent_response(msg.content) != ESP_OK) {
+                ESP_LOGW(TAG, "Voice callback failed");
+            }
         } else {
             ESP_LOGW(TAG, "Unknown channel: %s", msg.channel);
         }
@@ -152,6 +159,10 @@ void app_main(void)
                 MIMI_OUTBOUND_STACK, NULL,
                 MIMI_OUTBOUND_PRIO, NULL, MIMI_OUTBOUND_CORE) == pdPASS)
                 ? ESP_OK : ESP_FAIL);
+
+            /* Audio and voice (network is ready) */
+            ESP_ERROR_CHECK(audio_hal_init());
+            ESP_ERROR_CHECK(voice_service_init());
 
             /* Start network-dependent services */
             ESP_ERROR_CHECK(agent_loop_start());

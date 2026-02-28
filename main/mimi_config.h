@@ -1,5 +1,8 @@
 #pragma once
 
+#include "driver/gpio.h"
+#include "driver/i2s_types.h"
+
 /* MimiClaw Global Configuration */
 
 /* Build-time secrets (highest priority, override NVS) */
@@ -111,6 +114,28 @@
 #define MIMI_CLI_STACK               (4 * 1024)
 #define MIMI_CLI_PRIO                3
 #define MIMI_CLI_CORE                0
+
+/* Audio */
+#define MIMI_AUDIO_SAMPLE_RATE       24000
+#define MIMI_AUDIO_CHANNELS          1
+#define MIMI_AUDIO_BITS              16
+#define MIMI_AUDIO_RECORD_MAX_SEC    15
+#define MIMI_AUDIO_I2S_NUM           I2S_NUM_0
+
+/* I2S GPIO (Lichuang board) */
+#define MIMI_I2S_MCLK                GPIO_NUM_38
+#define MIMI_I2S_BCLK                GPIO_NUM_14
+#define MIMI_I2S_WS                  GPIO_NUM_13
+#define MIMI_I2S_DOUT                GPIO_NUM_45
+#define MIMI_I2S_DIN                 GPIO_NUM_12
+
+/* I2C for audio codec */
+#define MIMI_I2C_SDA                 GPIO_NUM_1
+#define MIMI_I2C_SCL                 GPIO_NUM_2
+#define MIMI_I2C_FREQ                100000
+
+/* Push-to-talk button */
+#define MIMI_PTT_GPIO                GPIO_NUM_0
 
 /* NVS Namespaces */
 #define MIMI_NVS_WIFI                "wifi_config"
