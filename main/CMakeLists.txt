@@ -25,6 +25,7 @@ idf_component_register(
         "tools/tool_get_time.c"
         "tools/tool_files.c"
         "skills/skill_loader.c"
+        "wireguard/wg_manager.c"
     INCLUDE_DIRS
         "."
     REQUIRES

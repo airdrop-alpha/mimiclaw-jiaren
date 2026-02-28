@@ -16,6 +16,24 @@
 static const char *TAG = "telegram";
 
 static char s_bot_token[128] = MIMI_SECRET_TG_TOKEN;
+static char s_tg_allow_from[256] = MIMI_SECRET_TG_ALLOW_FROM;
+
+/* Check if a chat_id is in the allowlist. Empty allowlist = allow all. */
+static bool tg_is_allowed(const char *chat_id)
+{
+    if (s_tg_allow_from[0] == '\0') return true; /* empty = allow all */
+    /* Comma-separated list of allowed chat IDs */
+    char buf[256];
+    strncpy(buf, s_tg_allow_from, sizeof(buf) - 1);
+    buf[sizeof(buf) - 1] = '\0';
+    char *tok = strtok(buf, ",");
+    while (tok) {
+        while (*tok == ' ') tok++; /* trim leading space */
+        if (strcmp(tok, chat_id) == 0) return true;
+        tok = strtok(NULL, ",");
+    }
+    return false;
+}
 static int64_t s_update_offset = 0;
 static int64_t s_last_saved_offset = -1;
 static int64_t s_last_offset_save_us = 0;
@@ -343,6 +361,12 @@ static void process_updates(const char *json_str)
             continue;
         }
 
+        /* Allowlist check */
+        if (!tg_is_allowed(chat_id_str)) {
+            ESP_LOGW(TAG, "Blocked message from non-allowed chat %s", chat_id_str);
+            continue;
+        }
+
         if (msg_id_val >= 0) {
             uint64_t msg_key = make_msg_key(chat_id_str, msg_id_val);
             if (seen_msg_contains(msg_key)) {
@@ -419,6 +443,12 @@ esp_err_t telegram_bot_init(void)
             ESP_LOGI(TAG, "Loaded Telegram update offset: %" PRId64, s_update_offset);
         }
         nvs_close(nvs);
+
+        /* Load allowlist */
+        len = sizeof(s_tg_allow_from);
+        if (nvs_get_str(nvs, MIMI_NVS_KEY_TG_ALLOW, s_tg_allow_from, &len) == ESP_OK) {
+            ESP_LOGI(TAG, "Loaded TG allowlist from NVS");
+        }
     }
 
     /* s_bot_token is already initialized from MIMI_SECRET_TG_TOKEN as fallback */

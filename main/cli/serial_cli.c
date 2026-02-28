@@ -72,6 +72,29 @@ static int cmd_set_tg_token(int argc, char **argv)
     return 0;
 }
 
+/* --- set_tg_allow command --- */
+static struct {
+    struct arg_str *ids;
+    struct arg_end *end;
+} tg_allow_args;
+
+static int cmd_set_tg_allow(int argc, char **argv)
+{
+    int nerrors = arg_parse(argc, argv, (void **)&tg_allow_args);
+    if (nerrors != 0) {
+        arg_print_errors(stderr, tg_allow_args.end, argv[0]);
+        return 1;
+    }
+    nvs_handle_t nvs;
+    if (nvs_open("tg", NVS_READWRITE, &nvs) == ESP_OK) {
+        nvs_set_str(nvs, MIMI_NVS_KEY_TG_ALLOW, tg_allow_args.ids->sval[0]);
+        nvs_commit(nvs);
+        nvs_close(nvs);
+    }
+    printf("Telegram allowlist saved: %s\nRestart to apply.\n", tg_allow_args.ids->sval[0]);
+    return 0;
+}
+
 /* --- set_api_key command --- */
 static struct {
     struct arg_str *key;
@@ -619,6 +642,17 @@ esp_err_t serial_cli_init(void)
     };
     esp_console_cmd_register(&tg_token_cmd);
 
+    /* set_tg_allow */
+    tg_allow_args.ids = arg_str1(NULL, NULL, "<id1,id2,...>", "Comma-separated Telegram chat IDs");
+    tg_allow_args.end = arg_end(1);
+    esp_console_cmd_t tg_allow_cmd = {
+        .command = "set_tg_allow",
+        .help = "Set allowed Telegram chat IDs (empty = allow all)",
+        .func = &cmd_set_tg_allow,
+        .argtable = &tg_allow_args,
+    };
+    esp_console_cmd_register(&tg_allow_cmd);
+
     /* set_api_key */
     api_key_args.key = arg_str1(NULL, NULL, "<key>", "LLM API key");
     api_key_args.end = arg_end(1);
@@ -642,11 +676,11 @@ esp_err_t serial_cli_init(void)
     esp_console_cmd_register(&model_cmd);
 
     /* set_model_provider */
-    provider_args.provider = arg_str1(NULL, NULL, "<provider>", "Model provider (anthropic|openai)");
+    provider_args.provider = arg_str1(NULL, NULL, "<provider>", "Model provider (anthropic|openai|moonshot)");
     provider_args.end = arg_end(1);
     esp_console_cmd_t provider_cmd = {
         .command = "set_model_provider",
-        .help = "Set LLM model provider (default: " MIMI_LLM_PROVIDER_DEFAULT ")",
+        .help = "Set LLM provider (anthropic|openai|moonshot)",
         .func = &cmd_set_model_provider,
         .argtable = &provider_args,
     };

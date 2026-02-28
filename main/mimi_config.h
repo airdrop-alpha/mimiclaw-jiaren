@@ -70,6 +70,7 @@
 #define MIMI_LLM_MAX_TOKENS          4096
 #define MIMI_LLM_API_URL             "https://api.anthropic.com/v1/messages"
 #define MIMI_OPENAI_API_URL          "https://api.openai.com/v1/chat/completions"
+#define MIMI_MOONSHOT_API_URL        "https://api.moonshot.ai/v1/chat/completions"
 #define MIMI_LLM_API_VERSION         "2023-06-01"
 #define MIMI_LLM_STREAM_BUF_SIZE     (32 * 1024)
 #define MIMI_LLM_LOG_VERBOSE_PAYLOAD 0
@@ -127,3 +128,30 @@
 #define MIMI_NVS_KEY_PROVIDER        "provider"
 #define MIMI_NVS_KEY_PROXY_HOST      "host"
 #define MIMI_NVS_KEY_PROXY_PORT      "port"
+
+/* Telegram Allowlist */
+#define MIMI_NVS_KEY_TG_ALLOW       "tg_allow"
+
+/* WireGuard */
+#define MIMI_NVS_KEY_WG_ENDPOINT    "wg_endpoint"
+#define MIMI_NVS_KEY_WG_PRIVKEY     "wg_privkey"
+#define MIMI_NVS_KEY_WG_PUBKEY      "wg_pubkey"
+#define MIMI_NVS_KEY_WG_IP          "wg_ip"
+#define MIMI_NVS_KEY_WG_ENABLED     "wg_enabled"
+#define MIMI_WG_DEFAULT_PORT        51820
+
+#ifndef MIMI_SECRET_TG_ALLOW_FROM
+#define MIMI_SECRET_TG_ALLOW_FROM   ""
+#endif
+#ifndef MIMI_SECRET_WG_ENDPOINT
+#define MIMI_SECRET_WG_ENDPOINT     ""
+#endif
+#ifndef MIMI_SECRET_WG_PRIVKEY
+#define MIMI_SECRET_WG_PRIVKEY      ""
+#endif
+#ifndef MIMI_SECRET_WG_PUBKEY
+#define MIMI_SECRET_WG_PUBKEY       ""
+#endif
+#ifndef MIMI_SECRET_WG_IP
+#define MIMI_SECRET_WG_IP           "10.0.0.2"
+#endif
